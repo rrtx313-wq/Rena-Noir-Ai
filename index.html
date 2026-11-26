@@ -1,1 +1,1393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+  <title>NOIR AI — مساعد الذكاء الاصطناعي</title>
 
+  <!-- الخطوط العربية واللاتينية: IBM Plex Sans Arabic & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'Inter', 'sans-serif'],
+            latin: ['Inter', '"IBM Plex Sans Arabic"', 'sans-serif'],
+          },
+          colors: {
+            noir: {
+              bg: 'var(--bg-main)',
+              card: 'var(--bg-card)',
+              elevated: 'var(--bg-elevated)',
+              sub: 'var(--bg-sub)',
+              border: 'var(--border-subtle)',
+            },
+            accent: {
+              DEFAULT: 'var(--accent-primary)',
+              eyebrow: 'var(--accent-eyebrow)',
+              soft: 'var(--accent-soft)',
+              border: 'var(--accent-border)',
+              glow: 'var(--accent-glow)',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      /* لوحة الألوان الافتراضية: مطابقة 100% للصورة المرفقة (أسود فحمي + فضي أحادي نقي) */
+      --bg-main: #0A0A0B;
+      --bg-card: #141416;
+      --bg-elevated: #1A1A1D;
+      --bg-sub: #1B1B1E;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.15);
+
+      --accent-primary: #FFFFFF;
+      --accent-eyebrow: #8E8E93;
+      --accent-soft: rgba(255, 255, 255, 0.06);
+      --accent-border: rgba(255, 255, 255, 0.16);
+      --accent-glow: rgba(255, 255, 255, 0.12);
+
+      --text-primary: #FFFFFF;
+      --text-card: #F4F4F5;
+      --text-secondary: #9A9AA0;
+      --text-muted: #9CA3AF;
+
+      --msg-font-size: 0.96rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      width: 100%;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    /* سطح مسطح فائق النظافة مطابق للصورة */
+    .surface-clean {
+      background-color: var(--bg-main);
+    }
+
+    /* شريط تمرير فائق النحافة */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* حركات ناعمة للرسائل والنوافذ */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-msg {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* مؤشر الكتابة */
+    @keyframes typingPulse {
+      0%, 80%, 100% {
+        opacity: 0.25;
+        transform: scale(0.8);
+      }
+      40% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .typing-dot {
+      animation: typingPulse 1.25s infinite ease-in-out both;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* تنسيق نصوص ردود الذكاء الاصطناعي */
+    .ai-content {
+      font-size: var(--msg-font-size);
+      line-height: 1.78;
+      color: #E4E4E7;
+    }
+
+    .ai-content p {
+      margin: 0 0 0.7rem 0;
+    }
+    .ai-content p:last-child {
+      margin-bottom: 0;
+    }
+
+    .ai-content h1, .ai-content h2, .ai-content h3 {
+      font-weight: 700;
+      color: #FFFFFF;
+      margin: 0.9rem 0 0.45rem 0;
+    }
+    .ai-content h3 { font-size: 1.05em; color: var(--accent-primary); }
+
+    .ai-content ul, .ai-content ol {
+      margin: 0.45rem 0 0.75rem 0;
+      padding-right: 1.25rem;
+    }
+    .ai-content ul { list-style-type: disc; }
+    .ai-content ol { list-style-type: decimal; }
+    .ai-content li { margin-bottom: 0.35rem; }
+
+    .ai-content strong {
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .ai-content code.inline-code {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #F4F4F5;
+      padding: 0.12rem 0.4rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* كتل الأكواد البرمجية */
+    .code-block-wrapper {
+      margin: 0.75rem 0;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: #070708;
+      overflow: hidden;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.85rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: Inter, sans-serif;
+      font-size: 0.72rem;
+      color: #8E8E93;
+    }
+
+    .code-block-pre {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #E4E4E7;
+    }
+
+    /* بطاقات الاقتراحات المطابقة للصورة */
+    .noir-action-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .noir-action-card:hover {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-hover);
+    }
+
+    /* الأزرار الفرعية داخل صندوق الإدخال */
+    .noir-pill-btn {
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      font-size: 12px;
+      color: #9CA3AF;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .noir-pill-btn:hover {
+      background-color: #232327;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #F4F4F5;
+    }
+
+    /* زر الإرسال الأبيض الناصع المطابق للصورة */
+    .send-square-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      color: #0A0A0B;
+      transition: opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .send-square-btn.is-empty {
+      opacity: 0.82;
+    }
+    .send-square-btn.has-text {
+      opacity: 1;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    /* تحسين المساحة الآمنة على هواتف iOS */
+    .safe-bottom-pad {
+      padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+
+<body class="surface-clean flex flex-col justify-between">
+
+  <!-- الشريط العلوي فائق النظافة والبساطة (مطابق لتصميم الصورة) -->
+  <header class="shrink-0 z-20 px-4 sm:px-6 h-13 pt-2 flex items-center justify-between bg-[var(--bg-main)]">
+    <div class="max-w-2xl w-full mx-auto flex items-center justify-between">
+      <!-- زر محادثة جديدة -->
+      <button
+        id="newChatHeaderBtn"
+        type="button"
+        title="محادثة جديدة"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#8E8E93] hover:text-white hover:bg-white/[0.04] transition cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span>محادثة جديدة</span>
+      </button>
+
+      <!-- اسم التطبيق الخفيف في المنتصف -->
+      <span id="topBrandName" class="font-latin text-xs font-semibold tracking-wider text-[#8E8E93]/80 select-none">
+        NOIR AI
+      </span>
+
+      <!-- زر الإعدادات البسيط -->
+      <button
+        id="openSettingsBtn"
+        type="button"
+        title="الإعدادات"
+        aria-label="الإعدادات"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#8E8E93] hover:text-white hover:bg-white/[0.04] transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>الإعدادات</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- إشعار عائم خفيف (Toast) -->
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+    <div class="px-3.5 py-1.5 rounded-full bg-[#1B1B1E] border border-white/15 text-xs font-medium text-white shadow-xl backdrop-blur-md flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+      <span id="toastMessage">تم الحفظ</span>
+    </div>
+  </div>
+
+  <!-- المنطقة الوسطى القابلة للتمرير (شاشة الترحيب أو سجل المحادثة) -->
+  <main id="scrollContainer" class="flex-1 overflow-y-auto px-4 sm:px-6">
+    <div class="max-w-2xl w-full mx-auto min-h-full flex flex-col">
+
+      <!-- 1. الشاشة الترحيبية (مطابقة بنسبة 100% للصورة المرفقة) -->
+      <section id="welcomeView" class="my-auto py-5 sm:py-9 flex flex-col items-center text-center animate-msg">
+        <!-- النص العلوي متباعد الأحرف باللون الفضي الهادئ #8E8E93 -->
+        <p
+          id="heroTagline"
+          class="font-latin text-[11px] font-medium uppercase tracking-[0.22em] text-accent-eyebrow mb-3 select-none"
+        >
+          BEYOND THE ORDINARY
+        </p>
+
+        <!-- العنوان الرئيسي العريض بالأبيض الناصع #FFFFFF -->
+        <h1 class="text-[28px] sm:text-[32px] font-extrabold tracking-tight text-white leading-tight">
+          مرحباً بك في <span id="heroBrandName" class="font-latin text-accent">NOIR AI</span>
+        </h1>
+
+        <!-- الوصف من سطرين باللون الرمادي البارد #9A9AA0 -->
+        <p class="mt-3 text-[13px] sm:text-sm text-[#9A9AA0] leading-relaxed max-w-md">
+          مساحة ذكية تجمع الوضوح والقوة في تجربة واحدة.<br />
+          اكتب ما تريد، ودع الأفكار تبدأ.
+        </p>
+
+        <!-- 4 بطاقات اقتراحات مكدسة عمودياً بعرض كامل (gap: 10px) مطابقة تماماً للصورة -->
+        <div id="suggestionCards" class="w-full flex flex-col gap-[10px] mt-7 text-right">
+          <!-- البطاقة 1: ✦ تعلّم شيئاً جديداً -->
+          <button
+            type="button"
+            data-prompt="اشرح لي مفهوماً علمياً أو تقنياً معقداً بأسلوب مبسط وواضح مع أمثلة عملية."
+            class="suggestion-btn noir-action-card w-full px-4 py-3.5 text-right cursor-pointer"
+          >
+            <div class="flex items-center gap-2 text-[#F4F4F5]">
+              <span class="text-xs text-accent leading-none select-none">✦</span>
+              <span class="text-[14px] sm:text-[15px] font-semibold">تعلّم شيئاً جديداً</span>
+            </div>
+            <p class="text-xs text-[#9A9AA0] mt-1 pr-5">
+              اشرح المفاهيم المعقدة ببساطة
+            </p>
+          </button>
+
+          <!-- البطاقة 2: ✎ خطط لمشروعك -->
+          <button
+            type="button"
+            data-prompt="ساعدني في التخطيط لمشروع جديد من الصفر: قسّم الفكرة إلى مراحل واضحة وخطوات تنفيذية قابلة للقياس."
+            class="suggestion-btn noir-action-card w-full px-4 py-3.5 text-right cursor-pointer"
+          >
+            <div class="flex items-center gap-2 text-[#F4F4F5]">
+              <span class="text-xs text-accent leading-none select-none">✎</span>
+              <span class="text-[14px] sm:text-[15px] font-semibold">خطط لمشروعك</span>
+            </div>
+            <p class="text-xs text-[#9A9AA0] mt-1 pr-5">
+              حوّل أفكارك إلى خطوات واضحة
+            </p>
+          </button>
+
+          <!-- البطاقة 3: ⟨/⟩ البرمجة والإبداع -->
+          <button
+            type="button"
+            data-prompt="أريد كتابة ومراجعة كود برمجي نظيف وعالي الأداء. ما اللغة أو المشكلة البرمجية التي نبدأ بها؟"
+            class="suggestion-btn noir-action-card w-full px-4 py-3.5 text-right cursor-pointer"
+          >
+            <div class="flex items-center gap-2 text-[#F4F4F5]">
+              <span class="font-latin text-xs font-semibold text-accent leading-none select-none">⟨/⟩</span>
+              <span class="text-[14px] sm:text-[15px] font-semibold">البرمجة والإبداع</span>
+            </div>
+            <p class="text-xs text-[#9A9AA0] mt-1 pr-5">
+              اكتب وراجع وطوّر الأكواد
+            </p>
+          </button>
+
+          <!-- البطاقة 4: ▤ اختصر وقتك -->
+          <button
+            type="button"
+            data-prompt="لخّص لي النقاط الرئيسية ونظّم المعلومات التالية في قائمة مركّزة وسهلة القراءة."
+            class="suggestion-btn noir-action-card w-full px-4 py-3.5 text-right cursor-pointer"
+          >
+            <div class="flex items-center gap-2 text-[#F4F4F5]">
+              <span class="text-xs text-accent leading-none select-none">▤</span>
+              <span class="text-[14px] sm:text-[15px] font-semibold">اختصر وقتك</span>
+            </div>
+            <p class="text-xs text-[#9A9AA0] mt-1 pr-5">
+              تلخيص وتنظيم المعلومات
+            </p>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. منطقة المحادثة النشطة -->
+      <section id="chatView" aria-live="polite" class="hidden flex-col space-y-5 py-5">
+        <!-- تُحقن فقاعات المحادثة هنا -->
+      </section>
+
+      <!-- مؤشر التفكير / الكتابة -->
+      <div id="typingIndicator" class="hidden items-center gap-3 pb-5 animate-msg">
+        <div class="w-7 h-7 rounded-lg bg-[#27272A] border border-white/10 flex items-center justify-center shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+        </div>
+        <div class="px-3.5 py-2.5 rounded-2xl bg-noir-card border border-noir-border flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#A1A1AA] typing-dot"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#A1A1AA] typing-dot"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#A1A1AA] typing-dot"></span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- 3. صندوق الإدخال السفلي (مطابق تماماً للصورة: خلفية #141416 وزوايا 18px) -->
+  <footer class="shrink-0 z-20 px-4 sm:px-6 pt-2 safe-bottom-pad bg-[var(--bg-main)]">
+    <div class="max-w-2xl w-full mx-auto">
+      <form
+        id="composerForm"
+        class="rounded-[18px] bg-noir-card border border-noir-border focus-within:border-white/15 transition-colors duration-200 p-[14px]"
+      >
+        <!-- الحقل النصي في الأعلى بمحاذاة اليمين RTL -->
+        <textarea
+          id="promptInput"
+          rows="2"
+          placeholder="اكتب رسالتك إلى NOIR AI..."
+          class="w-full bg-transparent text-white placeholder:text-[#7E7E86] text-sm sm:text-[15px] leading-relaxed resize-none focus:outline-none max-h-36"
+        ></textarea>
+
+        <!-- الصف السفلي داخل الصندوق -->
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <!-- على اليمين (في RTL): زر "حفظ تلقائي" وزر "مسح المحادثة" -->
+          <div class="flex items-center gap-2">
+            <button
+              id="autoSaveToggleBtn"
+              type="button"
+              aria-pressed="true"
+              class="noir-pill-btn px-3 py-1.5 font-medium cursor-pointer"
+            >
+              <span id="autoSaveLabel">حفظ تلقائي</span>
+            </button>
+
+            <button
+              id="clearChatBtn"
+              type="button"
+              class="noir-pill-btn px-3 py-1.5 font-medium cursor-pointer"
+            >
+              مسح المحادثة
+            </button>
+          </div>
+
+          <!-- على اليسار (في RTL): الزر المربع الأبيض الناصع #FFFFFF بأبعاد 38x38 -->
+          <button
+            id="sendBtn"
+            type="submit"
+            aria-label="إرسال الرسالة"
+            class="send-square-btn is-empty active:scale-95 disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center shrink-0 cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </footer>
+
+  <!-- خلفية لوحة الإعدادات -->
+  <div
+    id="drawerBackdrop"
+    class="fixed inset-0 z-40 bg-black/75 backdrop-blur-xs hidden opacity-0 transition-opacity duration-200"
+    aria-hidden="true"
+  ></div>
+
+  <!-- 4. لوحة إعدادات التخصيص المتكاملة (Slide-over Drawer) -->
+  <aside
+    id="settingsDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+    class="fixed inset-y-0 left-0 z-50 w-full max-w-md bg-[#111113] border-r border-white/10 shadow-2xl transform -translate-x-full hidden transition-transform duration-250 ease-out flex flex-col"
+  >
+    <!-- رأس اللوحة -->
+    <div class="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between shrink-0">
+      <div>
+        <h2 id="drawerTitle" class="text-sm sm:text-base font-semibold text-white">
+          إعدادات التخصيص
+        </h2>
+        <p class="text-[11px] text-[#8E8E93] mt-0.5">
+          خصّص الألوان، الهوية، وأسلوب الذكاء الاصطناعي
+        </p>
+      </div>
+      <button
+        id="closeSettingsBtn"
+        type="button"
+        aria-label="إغلاق الإعدادات"
+        class="w-8 h-8 rounded-lg bg-[#1B1B1E] hover:bg-[#242428] border border-white/[0.08] text-[#9CA3AF] hover:text-white flex items-center justify-center transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- محتوى الإعدادات -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-6">
+
+      <!-- أ. ثيمات الألوان -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">لون التمييز (Accent Theme)</h3>
+        <div id="accentOptionsGrid" class="grid grid-cols-2 gap-2">
+          <!-- تُحقن عبر JS -->
+        </div>
+      </div>
+
+      <!-- ب. عمق الخلفية الداكنة -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">عمق الخلفية</h3>
+        <div id="bgOptionsGrid" class="grid grid-cols-3 gap-2">
+          <!-- تُحقن عبر JS -->
+        </div>
+      </div>
+
+      <!-- ج. اسم التطبيق والنص العلوي -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">الهوية والنصوص</h3>
+
+        <div class="space-y-1.5">
+          <label for="brandNameInput" class="block text-xs text-[#9A9AA0]">اسم التطبيق</label>
+          <input
+            id="brandNameInput"
+            type="text"
+            maxlength="24"
+            placeholder="NOIR AI"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#141416] border border-white/[0.08] focus:border-white/25 text-sm text-white focus:outline-none transition"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="taglineInput" class="block text-xs text-[#9A9AA0]">العبارة العلوية الإنجليزية</label>
+          <input
+            id="taglineInput"
+            type="text"
+            maxlength="36"
+            placeholder="BEYOND THE ORDINARY"
+            dir="ltr"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#141416] border border-white/[0.08] focus:border-white/25 font-latin text-xs tracking-widest uppercase text-white focus:outline-none transition"
+          />
+        </div>
+      </div>
+
+      <!-- د. حجم الخط -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">حجم خط المحادثة</h3>
+        <div id="fontSizeGrid" class="grid grid-cols-3 gap-2">
+          <button type="button" data-font="sm" class="font-opt py-2 px-3 rounded-xl bg-[#141416] border border-white/[0.08] text-xs font-medium text-[#9CA3AF] transition cursor-pointer">
+            صغير
+          </button>
+          <button type="button" data-font="md" class="font-opt py-2 px-3 rounded-xl bg-[#141416] border border-white/[0.08] text-xs font-medium text-[#9CA3AF] transition cursor-pointer">
+            متوسط
+          </button>
+          <button type="button" data-font="lg" class="font-opt py-2 px-3 rounded-xl bg-[#141416] border border-white/[0.08] text-xs font-medium text-[#9CA3AF] transition cursor-pointer">
+            كبير
+          </button>
+        </div>
+      </div>
+
+      <!-- هـ. شخصية المساعد -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-semibold text-[#9CA3AF] uppercase tracking-wider">شخصية وأسلوب المساعد</h3>
+        <div id="personaGrid" class="grid grid-cols-2 gap-2">
+          <!-- تُحقن عبر JS -->
+        </div>
+
+        <div class="space-y-1.5 pt-1">
+          <label for="systemPromptInput" class="block text-xs text-[#9A9AA0]">
+            تعليمات مخصصة (System Prompt)
+          </label>
+          <textarea
+            id="systemPromptInput"
+            rows="3"
+            placeholder="أضف تعليمات خاصة لطريقة تفكير المساعد أو صياغة إجاباته..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#141416] border border-white/[0.08] focus:border-white/25 text-xs text-white placeholder:text-[#6C6C75] leading-relaxed resize-none focus:outline-none transition"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- و. الحفظ التلقائي -->
+      <div class="p-3.5 rounded-xl bg-[#141416] border border-white/[0.08] flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold text-white">الحفظ التلقائي للمحادثات</p>
+          <p class="text-[11px] text-[#8E8E93] mt-0.5">حفظ سجل الرسائل تلقائياً في المتصفح</p>
+        </div>
+        <button
+          id="drawerAutoSaveSwitch"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          class="w-11 h-6 rounded-full bg-white p-0.5 transition-colors duration-200 cursor-pointer shrink-0 flex items-center"
+        >
+          <span id="drawerAutoSaveKnob" class="w-5 h-5 rounded-full bg-[#0A0A0B] shadow transition-transform duration-200 translate-x-0"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- تذييل اللوحة -->
+    <div class="px-5 py-3.5 border-t border-white/[0.08] bg-[#0A0A0B] flex items-center justify-between gap-2 shrink-0">
+      <button
+        id="resetSettingsBtn"
+        type="button"
+        class="px-3.5 py-2 rounded-xl text-xs font-medium text-[#9A9AA0] hover:text-white hover:bg-white/[0.04] transition cursor-pointer"
+      >
+        استعادة الافتراضي
+      </button>
+      <button
+        id="saveCloseSettingsBtn"
+        type="button"
+        class="px-5 py-2 rounded-xl text-xs font-semibold bg-white text-[#0A0A0B] hover:bg-white/90 transition cursor-pointer"
+      >
+        حفظ وإغلاق
+      </button>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * =========================================================================
+     * NOIR AI — Single-File Web Application
+     * لوحة ألوان مطابقة 100% للصورة (أسود فحمي #0A0A0B + فضي أحادي نقي)
+     * مع دعم كامل للتخصيص (الذهبي الملكي، الشمباني، التيتانيوم) و Gemini API
+     * =========================================================================
+     */
+
+    const STORAGE_KEYS = {
+      SETTINGS: 'noir_ai_monochrome_settings_v1',
+      MESSAGES: 'noir_ai_monochrome_messages_v1',
+    };
+
+    // ثيمات الألوان: الافتراضي فضي أحادي مطابق للصورة تماماً
+    const ACCENT_THEMES = {
+      monochrome: {
+        id: 'monochrome',
+        name: 'فضي أحادي (الأصلي)',
+        primary: '#FFFFFF',
+        eyebrow: '#8E8E93',
+        soft: 'rgba(255, 255, 255, 0.06)',
+        border: 'rgba(255, 255, 255, 0.16)',
+        glow: 'rgba(255, 255, 255, 0.12)',
+      },
+      royalGold: {
+        id: 'royalGold',
+        name: 'ذهبي ملكي',
+        primary: '#D4AF37',
+        eyebrow: '#C5A059',
+        soft: 'rgba(212, 175, 55, 0.10)',
+        border: 'rgba(212, 175, 55, 0.34)',
+        glow: 'rgba(212, 175, 55, 0.22)',
+      },
+      champagneGold: {
+        id: 'champagneGold',
+        name: 'ذهبي شمباني',
+        primary: '#C5A059',
+        eyebrow: '#B59454',
+        soft: 'rgba(197, 160, 89, 0.10)',
+        border: 'rgba(197, 160, 89, 0.32)',
+        glow: 'rgba(197, 160, 89, 0.20)',
+      },
+      titanium: {
+        id: 'titanium',
+        name: 'تيتانيوم داكن',
+        primary: '#A1A1AA',
+        eyebrow: '#71717A',
+        soft: 'rgba(161, 161, 170, 0.08)',
+        border: 'rgba(161, 161, 170, 0.24)',
+        glow: 'rgba(161, 161, 170, 0.14)',
+      },
+    };
+
+    // عمق الخلفية الداكنة: الافتراضي #0A0A0B مطابق للصورة تماماً
+    const BG_THEMES = {
+      noir: {
+        id: 'noir',
+        name: 'نوير الأصلي',
+        main: '#0A0A0B',
+        card: '#141416',
+        elevated: '#1A1A1D',
+        sub: '#1B1B1E',
+      },
+      oled: {
+        id: 'oled',
+        name: 'أسود OLED',
+        main: '#000000',
+        card: '#0E0E10',
+        elevated: '#141417',
+        sub: '#161619',
+      },
+      softCharcoal: {
+        id: 'softCharcoal',
+        name: 'فحمي ناعم',
+        main: '#111113',
+        card: '#18181B',
+        elevated: '#202024',
+        sub: '#222226',
+      },
+    };
+
+    // شخصيات المساعد
+    const PERSONAS = {
+      balanced: {
+        id: 'balanced',
+        name: 'متوازن',
+        instruction: 'أنت مساعد ذكاء اصطناعي ذكي وواضح باللغة العربية. قدّم إجابات منظمة ودقيقة تجمع بين العمق والبساطة.',
+      },
+      programmer: {
+        id: 'programmer',
+        name: 'مبرمج خبير',
+        instruction: 'أنت مهندس برمجيات ومبرمج خبير. قدّم حلولاً برمجية نظيفة وعالية الأداء مع شرح واضح وأفضل الممارسات.',
+      },
+      concise: {
+        id: 'concise',
+        name: 'مختصر ومباشر',
+        instruction: 'أنت مساعد تنفيذي مباشر. أجب بإيجاز شديد ونقاط مركزة دون مقدمات طويلة أو حشو.',
+      },
+      creative: {
+        id: 'creative',
+        name: 'إبداعي',
+        instruction: 'أنت مستشار إبداعي وكاتب محترف. قدّم أفكاراً مبتكرة وصياغة عربية أنيقة وملهمة.',
+      },
+    };
+
+    const DEFAULT_CONFIG = {
+      brandName: 'NOIR AI',
+      tagline: 'BEYOND THE ORDINARY',
+      accentTheme: 'monochrome',
+      bgTheme: 'noir',
+      fontSize: 'md',
+      persona: 'balanced',
+      customPrompt: '',
+      autoSave: true,
+    };
+
+    let config = loadConfig();
+    let chatHistory = config.autoSave ? loadChatHistory() : [];
+    let isGenerating = false;
+
+    const el = {
+      topBrandName: document.getElementById('topBrandName'),
+      heroBrandName: document.getElementById('heroBrandName'),
+      heroTagline: document.getElementById('heroTagline'),
+      scrollContainer: document.getElementById('scrollContainer'),
+      welcomeView: document.getElementById('welcomeView'),
+      chatView: document.getElementById('chatView'),
+      typingIndicator: document.getElementById('typingIndicator'),
+      composerForm: document.getElementById('composerForm'),
+      promptInput: document.getElementById('promptInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      newChatHeaderBtn: document.getElementById('newChatHeaderBtn'),
+      clearChatBtn: document.getElementById('clearChatBtn'),
+      autoSaveToggleBtn: document.getElementById('autoSaveToggleBtn'),
+      autoSaveLabel: document.getElementById('autoSaveLabel'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      saveCloseSettingsBtn: document.getElementById('saveCloseSettingsBtn'),
+      resetSettingsBtn: document.getElementById('resetSettingsBtn'),
+      drawerBackdrop: document.getElementById('drawerBackdrop'),
+      settingsDrawer: document.getElementById('settingsDrawer'),
+      brandNameInput: document.getElementById('brandNameInput'),
+      taglineInput: document.getElementById('taglineInput'),
+      accentOptionsGrid: document.getElementById('accentOptionsGrid'),
+      bgOptionsGrid: document.getElementById('bgOptionsGrid'),
+      personaGrid: document.getElementById('personaGrid'),
+      systemPromptInput: document.getElementById('systemPromptInput'),
+      drawerAutoSaveSwitch: document.getElementById('drawerAutoSaveSwitch'),
+      drawerAutoSaveKnob: document.getElementById('drawerAutoSaveKnob'),
+      toast: document.getElementById('toast'),
+      toastMessage: document.getElementById('toastMessage'),
+    };
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        return raw ? { ...DEFAULT_CONFIG, ...JSON.parse(raw) } : { ...DEFAULT_CONFIG };
+      } catch {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(config));
+      } catch {}
+    }
+
+    function loadChatHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.MESSAGES);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveChatHistory() {
+      try {
+        if (config.autoSave) {
+          localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(chatHistory.slice(-60)));
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.MESSAGES);
+        }
+      } catch {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toastMessage.textContent = msg;
+      el.toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    /**
+     * تطبيق الألوان والهوية والإعدادات فوراً
+     */
+    function applyAllSettings() {
+      const root = document.documentElement;
+      const accent = ACCENT_THEMES[config.accentTheme] || ACCENT_THEMES.monochrome;
+      const bg = BG_THEMES[config.bgTheme] || BG_THEMES.noir;
+
+      root.style.setProperty('--accent-primary', accent.primary);
+      root.style.setProperty('--accent-eyebrow', accent.eyebrow);
+      root.style.setProperty('--accent-soft', accent.soft);
+      root.style.setProperty('--accent-border', accent.border);
+      root.style.setProperty('--accent-glow', accent.glow);
+
+      root.style.setProperty('--bg-main', bg.main);
+      root.style.setProperty('--bg-card', bg.card);
+      root.style.setProperty('--bg-elevated', bg.elevated);
+      root.style.setProperty('--bg-sub', bg.sub);
+
+      const fontMap = { sm: '0.88rem', md: '0.96rem', lg: '1.08rem' };
+      root.style.setProperty('--msg-font-size', fontMap[config.fontSize] || fontMap.md);
+
+      const brand = (config.brandName || '').trim() || DEFAULT_CONFIG.brandName;
+      const tagline = (config.tagline || '').trim() || DEFAULT_CONFIG.tagline;
+
+      el.topBrandName.textContent = brand;
+      el.heroBrandName.textContent = brand;
+      el.heroTagline.textContent = tagline;
+      el.promptInput.placeholder = `اكتب رسالتك إلى ${brand}...`;
+      document.title = `${brand} — مساعد الذكاء الاصطناعي`;
+
+      updateAutoSaveUI();
+      syncDrawerSelections();
+    }
+
+    function updateAutoSaveUI() {
+      const active = Boolean(config.autoSave);
+
+      if (active) {
+        el.autoSaveLabel.textContent = 'حفظ تلقائي';
+        el.autoSaveToggleBtn.style.color = '#9CA3AF';
+        el.autoSaveToggleBtn.setAttribute('aria-pressed', 'true');
+      } else {
+        el.autoSaveLabel.textContent = 'حفظ متوقف';
+        el.autoSaveToggleBtn.style.color = '#6B7280';
+        el.autoSaveToggleBtn.setAttribute('aria-pressed', 'false');
+      }
+
+      el.drawerAutoSaveSwitch.setAttribute('aria-checked', active ? 'true' : 'false');
+      if (active) {
+        el.drawerAutoSaveSwitch.classList.add('bg-white');
+        el.drawerAutoSaveSwitch.classList.remove('bg-white/15');
+        el.drawerAutoSaveKnob.classList.remove('-translate-x-5');
+        el.drawerAutoSaveKnob.classList.add('translate-x-0');
+      } else {
+        el.drawerAutoSaveSwitch.classList.remove('bg-white');
+        el.drawerAutoSaveSwitch.classList.add('bg-white/15');
+        el.drawerAutoSaveKnob.classList.remove('translate-x-0');
+        el.drawerAutoSaveKnob.classList.add('-translate-x-5');
+      }
+    }
+
+    /**
+     * بناء خيارات التخصيص في اللوحة الجانبية
+     */
+    function renderSettingsOptions() {
+      el.accentOptionsGrid.innerHTML = Object.values(ACCENT_THEMES).map((t) => `
+        <button
+          type="button"
+          data-accent="${t.id}"
+          class="accent-choice flex items-center gap-2.5 p-2.5 rounded-xl bg-[#141416] border border-white/[0.08] text-right transition cursor-pointer"
+        >
+          <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-white/20" style="background:${t.primary};"></span>
+          <span class="text-xs font-medium text-white truncate">${t.name}</span>
+        </button>
+      `).join('');
+
+      el.bgOptionsGrid.innerHTML = Object.values(BG_THEMES).map((b) => `
+        <button
+          type="button"
+          data-bg="${b.id}"
+          class="bg-choice flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-[#141416] border border-white/[0.08] transition cursor-pointer"
+        >
+          <span class="w-5 h-5 rounded-md border border-white/20" style="background:${b.main};"></span>
+          <span class="text-[11px] font-medium text-white">${b.name}</span>
+        </button>
+      `).join('');
+
+      el.personaGrid.innerHTML = Object.values(PERSONAS).map((p) => `
+        <button
+          type="button"
+          data-persona="${p.id}"
+          class="persona-choice py-2.5 px-3 rounded-xl bg-[#141416] border border-white/[0.08] text-xs font-medium text-[#9CA3AF] text-right transition cursor-pointer"
+        >
+          ${p.name}
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.accent-choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          config.accentTheme = btn.dataset.accent;
+          saveConfig();
+          applyAllSettings();
+        });
+      });
+
+      document.querySelectorAll('.bg-choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          config.bgTheme = btn.dataset.bg;
+          saveConfig();
+          applyAllSettings();
+        });
+      });
+
+      document.querySelectorAll('.font-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          config.fontSize = btn.dataset.font;
+          saveConfig();
+          applyAllSettings();
+        });
+      });
+
+      document.querySelectorAll('.persona-choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          config.persona = btn.dataset.persona;
+          saveConfig();
+          applyAllSettings();
+        });
+      });
+
+      el.brandNameInput.addEventListener('input', (e) => {
+        config.brandName = e.target.value;
+        saveConfig();
+        applyAllSettings();
+        if (chatHistory.length > 0) renderMessages();
+      });
+
+      el.taglineInput.addEventListener('input', (e) => {
+        config.tagline = e.target.value;
+        saveConfig();
+        applyAllSettings();
+      });
+
+      el.systemPromptInput.addEventListener('input', (e) => {
+        config.customPrompt = e.target.value;
+        saveConfig();
+      });
+    }
+
+    function syncDrawerSelections() {
+      const highlight = (selector, attr, activeVal) => {
+        document.querySelectorAll(selector).forEach((item) => {
+          const isSelected = item.dataset[attr] === activeVal;
+          item.classList.toggle('border-white/30', isSelected);
+          item.classList.toggle('bg-white/[0.07]', isSelected);
+          item.classList.toggle('text-white', isSelected);
+        });
+      };
+
+      highlight('.accent-choice', 'accent', config.accentTheme);
+      highlight('.bg-choice', 'bg', config.bgTheme);
+      highlight('.font-opt', 'font', config.fontSize);
+      highlight('.persona-choice', 'persona', config.persona);
+
+      el.brandNameInput.value = config.brandName || '';
+      el.taglineInput.value = config.tagline || '';
+      el.systemPromptInput.value = config.customPrompt || '';
+    }
+
+    /**
+     * تحديث حالة زر الإرسال المربع الأبيض
+     */
+    function updateSendButtonState() {
+      const hasText = el.promptInput.value.trim().length > 0;
+      if (hasText && !isGenerating) {
+        el.sendBtn.classList.remove('is-empty');
+        el.sendBtn.classList.add('has-text');
+      } else {
+        el.sendBtn.classList.add('is-empty');
+        el.sendBtn.classList.remove('has-text');
+      }
+    }
+
+    /**
+     * عرض الرسائل أو العودة لشاشة الترحيب
+     */
+    function renderMessages() {
+      if (chatHistory.length === 0) {
+        el.welcomeView.classList.remove('hidden');
+        el.chatView.classList.add('hidden');
+        el.chatView.innerHTML = '';
+        return;
+      }
+
+      el.welcomeView.classList.add('hidden');
+      el.chatView.classList.remove('hidden');
+      el.chatView.classList.add('flex');
+
+      const brand = (config.brandName || '').trim() || DEFAULT_CONFIG.brandName;
+
+      el.chatView.innerHTML = chatHistory.map((msg, idx) => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-start animate-msg">
+              <div class="max-w-[85%] sm:max-w-[78%] px-4 py-3 rounded-2xl rounded-tr-sm bg-[#1E1E22] border border-white/10 text-white leading-relaxed whitespace-pre-wrap break-words" style="font-size: var(--msg-font-size);">
+                ${escapeHtml(msg.content)}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="flex items-start gap-3 animate-msg group">
+            <div class="w-7 h-7 mt-0.5 rounded-lg bg-[#27272A] border border-white/10 flex items-center justify-center shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-latin text-xs font-semibold text-accent tracking-wide">${escapeHtml(brand)}</span>
+                <button
+                  type="button"
+                  data-copy-msg="${idx}"
+                  class="copy-msg-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] text-[#8E8E93] hover:text-white hover:bg-white/[0.05] transition cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                  </svg>
+                  <span>نسخ</span>
+                </button>
+              </div>
+              <div class="ai-content break-words">
+                ${parseMarkdownClean(msg.content)}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      el.chatView.querySelectorAll('.copy-msg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = chatHistory[Number(btn.dataset.copyMsg)];
+          if (item) copyToClipboard(item.content, 'تم نسخ الرد');
+        });
+      });
+
+      el.chatView.querySelectorAll('.copy-code-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const codeEl = btn.closest('.code-block-wrapper')?.querySelector('code');
+          if (codeEl) copyToClipboard(codeEl.textContent || '', 'تم نسخ الكود');
+        });
+      });
+
+      scrollToBottom();
+    }
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        el.scrollContainer.scrollTop = el.scrollContainer.scrollHeight;
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function parseMarkdownClean(markdown) {
+      const codeBlocks = [];
+      let text = String(markdown).replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const language = (lang || 'code').toUpperCase();
+        const blockHtml = `
+          <div class="code-block-wrapper">
+            <div class="code-block-header">
+              <span>${escapeHtml(language)}</span>
+              <button type="button" class="copy-code-btn text-[11px] text-[#9CA3AF] hover:text-white transition cursor-pointer">
+                Copy
+              </button>
+            </div>
+            <pre class="code-block-pre"><code>${escapeHtml(code.trim())}</code></pre>
+          </div>
+        `;
+        codeBlocks.push(blockHtml);
+        return `@@CODE_BLOCK_${codeBlocks.length - 1}@@`;
+      });
+
+      text = escapeHtml(text);
+      text = text.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+      text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+      const lines = text.split('\n');
+      let html = '';
+      let inUl = false;
+      let inOl = false;
+
+      const closeLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          closeLists();
+          continue;
+        }
+        if (trimmed.startsWith('@@CODE_BLOCK_') && trimmed.endsWith('@@')) {
+          closeLists();
+          html += trimmed;
+          continue;
+        }
+        if (trimmed.startsWith('### ')) {
+          closeLists();
+          html += `<h3>${trimmed.slice(4)}</h3>`;
+        } else if (trimmed.startsWith('## ')) {
+          closeLists();
+          html += `<h2>${trimmed.slice(3)}</h2>`;
+        } else if (trimmed.startsWith('# ')) {
+          closeLists();
+          html += `<h1>${trimmed.slice(2)}</h1>`;
+        } else if (/^[-*•]\s+/.test(trimmed)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${trimmed.replace(/^[-*•]\s+/, '')}</li>`;
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${trimmed.replace(/^\d+\.\s+/, '')}</li>`;
+        } else {
+          closeLists();
+          html += `<p>${trimmed}</p>`;
+        }
+      }
+      closeLists();
+
+      html = html.replace(/@@CODE_BLOCK_(\d+)@@/g, (_, index) => codeBlocks[Number(index)] || '');
+      return html;
+    }
+
+    function copyToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(successMsg);
+      } catch {
+        showToast('تعذّر النسخ');
+      }
+    }
+
+    async function fetchGeminiResponse() {
+      const personaObj = PERSONAS[config.persona] || PERSONAS.balanced;
+      const brand = (config.brandName || '').trim() || DEFAULT_CONFIG.brandName;
+      const customNote = (config.customPrompt || '').trim();
+
+      const systemText = [
+        `أنت "${brand}".`,
+        personaObj.instruction,
+        customNote ? `تعليمات إضافية من المستخدم: ${customNote}` : '',
+      ].filter(Boolean).join(' ');
+
+      const contents = chatHistory.slice(-12).map((item) => ({
+        role: item.role === 'user' ? 'user' : 'model',
+        parts: [{ text: item.content }],
+      }));
+
+      const payload = {
+        contents,
+        systemInstruction: {
+          parts: [{ text: systemText }],
+        },
+      };
+
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const maxRetries = 3;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP_${response.status}`);
+          }
+
+          const data = await response.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text && text.trim()) {
+            return text.trim();
+          }
+          throw new Error('EMPTY_CANDIDATE');
+        } catch {
+          if (attempt < maxRetries) {
+            const delayMs = 800 * Math.pow(2, attempt);
+            await new Promise((resolve) => setTimeout(resolve, delayMs));
+          } else {
+            return 'عذراً، تعذّر الاتصال بخدمة الذكاء الاصطناعي حالياً. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.';
+          }
+        }
+      }
+      return 'عذراً، حدث خطأ غير متوقع أثناء معالجة الطلب.';
+    }
+
+    async function handleSendMessage(rawMessage) {
+      const text = (rawMessage || '').trim();
+      if (!text || isGenerating) return;
+
+      isGenerating = true;
+      el.sendBtn.disabled = true;
+
+      chatHistory.push({ role: 'user', content: text });
+      saveChatHistory();
+      renderMessages();
+
+      el.promptInput.value = '';
+      el.promptInput.style.height = 'auto';
+      updateSendButtonState();
+
+      el.typingIndicator.classList.remove('hidden');
+      el.typingIndicator.classList.add('flex');
+      scrollToBottom();
+
+      try {
+        const reply = await fetchGeminiResponse();
+        chatHistory.push({ role: 'assistant', content: reply });
+        saveChatHistory();
+        renderMessages();
+      } finally {
+        el.typingIndicator.classList.add('hidden');
+        el.typingIndicator.classList.remove('flex');
+        isGenerating = false;
+        el.sendBtn.disabled = false;
+        updateSendButtonState();
+        el.promptInput.focus();
+      }
+    }
+
+    function openSettingsDrawer() {
+      syncDrawerSelections();
+      el.drawerBackdrop.classList.remove('hidden');
+      el.settingsDrawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        el.drawerBackdrop.classList.remove('opacity-0');
+        el.settingsDrawer.classList.remove('-translate-x-full');
+      });
+    }
+
+    function closeSettingsDrawer() {
+      el.drawerBackdrop.classList.add('opacity-0');
+      el.settingsDrawer.classList.add('-translate-x-full');
+      setTimeout(() => {
+        el.drawerBackdrop.classList.add('hidden');
+        el.settingsDrawer.classList.add('hidden');
+      }, 250);
+    }
+
+    function clearCurrentChat(silent = false) {
+      if (chatHistory.length === 0) {
+        if (!silent) showToast('المحادثة فارغة بالفعل');
+        return;
+      }
+      chatHistory = [];
+      saveChatHistory();
+      renderMessages();
+      if (!silent) showToast('تم مسح المحادثة');
+    }
+
+    function bootstrap() {
+      renderSettingsOptions();
+      applyAllSettings();
+      renderMessages();
+
+      el.composerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSendMessage(el.promptInput.value);
+      });
+
+      el.promptInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSendMessage(el.promptInput.value);
+        }
+      });
+
+      el.promptInput.addEventListener('input', () => {
+        el.promptInput.style.height = 'auto';
+        el.promptInput.style.height = `${Math.min(el.promptInput.scrollHeight, 144)}px`;
+        updateSendButtonState();
+      });
+
+      document.querySelectorAll('.suggestion-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const promptText = btn.dataset.prompt;
+          if (promptText && !isGenerating) {
+            handleSendMessage(promptText);
+          }
+        });
+      });
+
+      el.newChatHeaderBtn.addEventListener('click', () => clearCurrentChat(false));
+      el.clearChatBtn.addEventListener('click', () => clearCurrentChat(false));
+
+      const toggleAutoSave = () => {
+        config.autoSave = !config.autoSave;
+        saveConfig();
+        saveChatHistory();
+        updateAutoSaveUI();
+        showToast(config.autoSave ? 'تم تفعيل الحفظ التلقائي' : 'تم إيقاف الحفظ التلقائي');
+      };
+
+      el.autoSaveToggleBtn.addEventListener('click', toggleAutoSave);
+      el.drawerAutoSaveSwitch.addEventListener('click', toggleAutoSave);
+
+      el.openSettingsBtn.addEventListener('click', openSettingsDrawer);
+      el.closeSettingsBtn.addEventListener('click', closeSettingsDrawer);
+      el.drawerBackdrop.addEventListener('click', closeSettingsDrawer);
+
+      el.saveCloseSettingsBtn.addEventListener('click', () => {
+        saveConfig();
+        applyAllSettings();
+        closeSettingsDrawer();
+        showToast('تم حفظ الإعدادات');
+      });
+
+      el.resetSettingsBtn.addEventListener('click', () => {
+        config = { ...DEFAULT_CONFIG };
+        saveConfig();
+        applyAllSettings();
+        if (chatHistory.length > 0) renderMessages();
+        showToast('تمت استعادة الإعدادات الافتراضية');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !el.settingsDrawer.classList.contains('hidden')) {
+          closeSettingsDrawer();
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', bootstrap);
+  </script>
+</body>
+</html>
